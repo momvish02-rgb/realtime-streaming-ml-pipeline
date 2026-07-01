@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Real-Time Streaming Metrics Dashboard</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121214; color: #e1e1e6; margin: 30px; }
+        h1 { color: #04d361; border-bottom: 2px solid #29292e; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: #202024; border: 1px solid #29292e; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .metric-big { font-size: 3rem; font-weight: bold; color: #8257e5; margin: 10px 0; }
+        .stat-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #29292e; }
+        .high-risk { color: #f75a68; font-weight: bold; }
+        .safe { color: #04d361; }
+    </style>
+</head>
+<body>
+
+    <h1>📡 Enterprise Streaming Analytics Dashboard</h1>
+    <p>Live stream pipeline indicators sitting directly on your <strong>D: Drive partition</strong>.</p>
+
+    <div class="grid">
+        <div class="card">
+            <h3>📈 Total Events Processed</h3>
+            <div id="total-events" class="metric-big">0</div>
+            <p>Total events recorded by the Analytics Worker</p>
+        </div>
+
+        <div class="card">
+            <h3>📊 Action Frequency Counters</h3>
+            <div id="action-stats">Waiting for stream logs...</div>
+        </div>
+
+        <div class="card">
+            <h3>🛡️ AI Security Threat Profiles</h3>
+            <div id="security-stats">Waiting for AI telemetry evaluations...</div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+
+        socket.on('metrics_update', (data) => {
+            // 1. Update total metrics counter
+            document.getElementById('total-events').innerText = data.totalEvents;
+
+            // 2. Update action breakdown table
+            let actionHtml = '';
+            for (const [action, count] of Object.entries(data.actionCounts)) {
+                actionHtml += `<div class="stat-line"><span>🔹 ${action}</span><strong>${count}</strong></div>`;
+            }
+            document.getElementById('action-stats').innerHTML = actionHtml || 'No activity data yet.';
+
+            // 3. Update security thread metrics profile board
+            let securityHtml = '';
+            for (const [user, score] of Object.entries(data.userScores)) {
+                const riskClass = score >= 55 ? 'high-risk' : 'safe';
+                const statusIcon = score >= 55 ? '🚨 ANOMALY' : '✅ SECURE';
+                securityHtml += `
+                    <div class="stat-line">
+                        <span>👤 ${user}</span>
+                        <span class="${riskClass}">${score}% (${statusIcon})</span>
+                    </div>`;
+            }
+            document.getElementById('security-stats').innerHTML = securityHtml;
+        });
+    </script>
+</body>
+</html>
